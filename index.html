@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>Botonera</title>
+<meta name="description" content="Botones de sonido para el celular">
+<meta name="theme-color" content="#1b1c21">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <span class="dot logo" aria-hidden="true"></span><span class="brand">Botonera</span>
+    <button id="bFind" class="tool" aria-label="Buscar sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+    <button id="bEdit" class="tool" aria-pressed="false" aria-label="Editar botones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg></button>
+    <button id="bCfg" class="tool" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg></button>
+  </div>
+  <div id="screen">
+    <div class="txt"><h1 id="title"></h1><span id="sub"></span></div>
+    <canvas id="wave" aria-hidden="true"></canvas>
+  </div>
+  <nav id="tabs" role="tablist" aria-label="Grupos"></nav>
+</header>
+
+<main id="pads" aria-label="Botones de sonido"></main>
+
+<section id="empty" hidden>
+  <p class="big">Trae tus sonidos</p>
+  <p>En el computador: <b>Ajustes › Exportar botonera</b>. Pasa ese archivo al celular y ábrelo aquí.</p>
+  <button id="bImport0" class="primary">Importar botonera</button>
+  <button id="bBlank">Empezar con botones vacíos</button>
+  <button id="bInst0" hidden>Instalar en el celular</button>
+</section>
+
+<footer>
+  <label class="vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><input id="master" type="range" min="0" max="100" value="100" aria-label="Volumen general"></label>
+  <button id="bStop"><i></i>Detener</button>
+</footer>
+
+<div id="unlock" hidden><button id="bUnlock" class="primary">Activar sonido</button><p>El celular pide un toque antes de reproducir.</p></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dEdit" aria-labelledby="eTitle">
+  <form method="dialog">
+    <div class="head"><span class="cap" id="ePrev"><span class="face"></span></span><div><h2 id="eTitle" tabindex="-1" autofocus>Botón</h2><label>Nombre<input id="eName" maxlength="40" autocomplete="off"></label></div></div>
+    <h3>Audio</h3>
+    <canvas id="eWave" aria-hidden="true"></canvas>
+    <p class="hint" id="eInfo"></p>
+    <div class="row three"><button type="button" id="eHear">Escuchar</button><button type="button" id="eFile">Elegir</button><button type="button" id="eRec">Grabar</button></div>
+    <h3>Aspecto</h3>
+    <div class="chips" id="eColors" role="group" aria-label="Color"></div>
+    <div class="chips" id="eEmojis" role="group" aria-label="Emoji"></div>
+    <div class="two">
+      <label>Otro emoji<input id="eIcon" maxlength="8" autocomplete="off"></label>
+      <label>Otro color<input id="eColor" type="color"></label>
+    </div>
+    <h3>Comportamiento</h3>
+    <label>Volumen <output id="eVolOut"></output><input id="eVol" type="range" min="0" max="100"></label>
+    <label>Modo<select id="eMode"><option value="0">Normal</option><option value="1">Suena mientras lo mantienes</option><option value="2">Se repite hasta volver a tocar</option></select></label>
+    <details><summary>Recorte exacto</summary><div class="two">
+      <label>Empieza en (s)<input id="eStart" type="number" min="0" step="0.05" inputmode="decimal"></label>
+      <label>Termina en (s)<input id="eEnd" type="number" min="0" step="0.05" inputmode="decimal"></label>
+    </div></details>
+    <div class="row three"><button type="button" id="eLeft">Mover antes</button><button type="button" id="eRight">Mover después</button><button type="button" id="eClear">Quitar audio</button></div>
+    <div class="row end sticky"><button type="button" id="eCancel">Cancelar</button><button type="button" id="eSave" class="primary">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dCfg" aria-labelledby="cTitle">
+  <h2 id="cTitle">Ajustes</h2>
+  <h3>Sonidos</h3>
+  <div class="row"><button id="bImport">Importar botonera</button><button id="bExport">Exportar botonera</button></div>
+  <h3>Grupo actual</h3>
+  <div class="row"><button id="gNew">Nuevo</button><button id="gRen">Renombrar</button><button id="gDel">Eliminar</button></div>
+  <label>Cantidad de botones<select id="gCount"></select></label>
+  <h3>Reproducción</h3>
+  <label class="chk"><input type="checkbox" id="oOver">Varios sonidos a la vez</label>
+  <label>Si tocas uno que ya suena<select id="oRep"><option value="0">Lo reinicia</option><option value="1">Lo superpone</option><option value="2">Lo detiene</option></select></label>
+  <label class="chk"><input type="checkbox" id="oLevel">Igualar el volumen de los sonidos</label>
+  <label class="chk"><input type="checkbox" id="oTrim">Saltar el silencio del comienzo</label>
+  <label class="chk"><input type="checkbox" id="oEmo">Emojis automáticos según el nombre</label>
+  <label class="chk"><input type="checkbox" id="oWake">Mantener la pantalla encendida</label>
+  <label class="chk"><input type="checkbox" id="oVib">Vibrar al tocar</label>
+  <h3>Aplicación</h3>
+  <div class="row"><button id="bInst" hidden class="primary">Instalar en el celular</button></div>
+  <p class="hint" id="info"></p>
+  <div class="row end"><button id="cClose" class="primary">Listo</button></div>
+</dialog>
+
+<dialog id="dFind" aria-labelledby="fTitle">
+  <h2 id="fTitle">Buscar sonido</h2>
+  <input id="fText" type="search" placeholder="Escribe parte del nombre" aria-label="Nombre del sonido" autocomplete="off">
+  <div id="fList"></div>
+  <div class="row end sticky"><button id="fClose">Cerrar</button></div>
+</dialog>
+
+<dialog id="dAsk"><form method="dialog"><h2 id="aTitle"></h2><p id="aText"></p><input id="aInput" maxlength="30" autocomplete="off"><div class="row end" id="aBtns"></div></form></dialog>
+
+<input id="fPack" type="file" hidden>
+<input id="fAudio" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac,.ogg,.opus" hidden>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
